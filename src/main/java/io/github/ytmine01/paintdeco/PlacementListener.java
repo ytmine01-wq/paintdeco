@@ -9,6 +9,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -117,6 +118,19 @@ final class PlacementListener implements Listener {
         } catch(IOException ex) {
             player.sendMessage("§c설치 데이터 저장에 실패하여 파괴를 취소했습니다.");
             plugin.getLogger().severe("Could not remove placement record: "+ex.getMessage());
+        }
+    }
+
+    @EventHandler
+    public void onChunkUnload(ChunkUnloadEvent event) {
+        for(Entity entity:event.getChunk().getEntities()) {
+            if(!(entity instanceof ItemDisplay display)) continue;
+            String id=display.getPersistentDataContainer().get(imageKey,PersistentDataType.STRING);
+            Byte marker=display.getPersistentDataContainer().get(placedKey,PersistentDataType.BYTE);
+            String owner=display.getPersistentDataContainer().get(ownerKey,PersistentDataType.STRING);
+            if(id==null||marker==null||owner==null||plugin.placements().contains(display.getUniqueId())) continue;
+            try { plugin.placements().add(display,id,UUID.fromString(owner)); }
+            catch(Exception ex) { plugin.getLogger().severe("Could not persist placement during chunk unload: "+ex.getMessage()); }
         }
     }
 
