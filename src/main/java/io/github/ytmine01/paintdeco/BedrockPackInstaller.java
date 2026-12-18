@@ -13,6 +13,10 @@ final class BedrockPackInstaller {
         Path output=plugin.getDataFolder().toPath().resolve("bedrock");
         Files.createDirectories(output);
         Files.copy(result.bedrockPack(),output.resolve("PaintDeco.mcpack"),StandardCopyOption.REPLACE_EXISTING);
+        if(!plugin.getConfig().getBoolean("geyser.enabled",true)) {
+            plugin.getLogger().info("Geyser integration disabled by config; Java features remain enabled.");
+            return false;
+        }
         Plugin geyser=plugin.getServer().getPluginManager().getPlugin("Geyser-Spigot");
         if(geyser==null||!geyser.isEnabled())geyser=plugin.getServer().getPluginManager().getPlugin("Geyser");
         if(geyser==null||!geyser.isEnabled()){
