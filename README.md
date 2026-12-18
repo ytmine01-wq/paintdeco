@@ -41,7 +41,7 @@ When Geyser-Spigot is detected, PaintDeco creates:
 
 The mapping uses Geyser custom item definitions (v2) tied to the Java `item_model` component. Ensure `gameplay.enable-custom-content: true` in Geyser's config, then reload/restart Geyser so it loads the pack and mappings. Geyser does not convert Java packs automatically. If Geyser runs on a proxy, move the generated pack and mapping to that proxy's Geyser data directory. The Bedrock image plane's exact display transform must be tested on supported Bedrock clients; Geyser's custom-item mapping alone does not guarantee Java/Bedrock visual parity.
 
-If Geyser is absent, Java functionality is unaffected and no Geyser folder is modified.
+If Geyser is absent, Java functionality is unaffected and Bedrock generation is skipped. If Geyser runs only on a proxy, set `geyser.force-generation: true`; the plugin exports the `.mcpack` and mapping under `plugins/PaintDeco/bedrock/` for manual copying to the proxy.
 
 ## Commands
 
