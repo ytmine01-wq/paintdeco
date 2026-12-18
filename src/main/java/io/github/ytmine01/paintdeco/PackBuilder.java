@@ -24,9 +24,16 @@ final class PackBuilder {
         Path javaZip=root.resolve("PaintDeco-Java.zip"); Files.createDirectories(root);
         zipDirectory(javaRoot,javaZip);
         String hash=sha1(javaZip);
-        writeBedrockPack(bedrockRoot,images,keys);
-        Path bedrockZip=root.resolve("PaintDeco-Bedrock.mcpack");
-        Files.deleteIfExists(bedrockZip); zipDirectory(bedrockRoot,bedrockZip);
+        Path bedrockZip=null;
+        boolean geyserEnabled=plugin.getConfig().getBoolean("geyser.enabled",true);
+        boolean forceBedrock=plugin.getConfig().getBoolean("geyser.force-generation",false);
+        boolean geyserPresent=plugin.getServer().getPluginManager().isPluginEnabled("Geyser-Spigot")
+                ||plugin.getServer().getPluginManager().isPluginEnabled("Geyser");
+        if(geyserEnabled&&(geyserPresent||forceBedrock)){
+            writeBedrockPack(bedrockRoot,images,keys);
+            bedrockZip=root.resolve("PaintDeco-Bedrock.mcpack");
+            Files.deleteIfExists(bedrockZip); zipDirectory(bedrockRoot,bedrockZip);
+        }
         return new Result(javaZip,hash,bedrockZip,Map.copyOf(keys));
     }
 
