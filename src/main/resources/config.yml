@@ -16,3 +16,5 @@ resource-pack:
 
 geyser:
   enabled: true
+  # Set true only when Geyser runs on a proxy and cannot be detected by this Paper server.
+  force-generation: false
