@@ -52,7 +52,7 @@ final class ImageRegistry {
         for (String id : removed) {
             OwnerStore.RemovedOwners owners = plugin.owners().removeImage(id);
             if (!owners.names().isEmpty()) {
-                plugin.getLogger().warning(images.get(id).filename() + "에 연결된 소유권 정보 " + String.join(", ", owners.names()) + " 가 제거되었습니다.");
+                plugin.getLogger().warning(id + " 이미지에 연결된 소유권 정보 " + String.join(", ", owners.names()) + " 가 제거되었습니다.");
             }
         }
         images.clear();
