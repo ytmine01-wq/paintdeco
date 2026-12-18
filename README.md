@@ -1,28 +1,55 @@
 # PaintDeco
 
-Paper plugin for managing original image assets intended for in-world display.
+Paper plugin for placing original image textures in Minecraft worlds.
 
 ## Development status
 
-**Early development; not feature complete.** This version includes plugin bootstrap, image indexing, UUID-backed ownership persistence, ownership administration commands, and CI build automation. Actual in-world rendering, placement/break interaction, Java resource-pack generation/delivery, and Geyser/Bedrock pack generation are not implemented. Do not use this build expecting those features.
+Early development. The current implementation adds a Java resource-pack builder, image placement with one persistent ItemDisplay per image, ownership checks, placement persistence, chunk-load cleanup, and a Geyser Bedrock pack/mapping exporter. It still needs full in-game validation against the exact Paper/Geyser/client versions before production use.
 
 ## Requirements
+
 - Paper 26.3+
 - Java 25+
+- For Bedrock clients: Geyser-Spigot on the same Paper server (proxy-only Geyser needs the generated files copied to the proxy's Geyser data folder).
 
 ## Build
+
 ```bash
 gradle clean build
 ```
-The JAR is written to `build/libs/`.
 
 ## Images
-Place PNG, JPG, or JPEG files in `plugins/PaintDeco/images/`. The filename without its extension is the image ID. Original dimensions are indexed; images are not converted into map pixels.
+
+Place PNG, JPG, or JPEG files in `plugins/PaintDeco/images/`. The filename without its extension is the image ID. Images are stored as ordinary textures in generated packs; they are not converted to map pixels. JPG files are losslessly re-encoded as PNG texture files during pack generation.
+
+## Java resource pack setup
+
+1. Run `/paintdeco reload` after adding images.
+2. The plugin generates `plugins/PaintDeco/generated-packs/PaintDeco-Java.zip`.
+3. Host that ZIP at a public direct-download HTTPS URL.
+4. Put the URL in `plugins/PaintDeco/config.yml` under `resource-pack.url`.
+5. Run `/paintdeco reload` again. The plugin computes SHA-1 and requests the pack from Java clients on join/reload.
+
+The generated pack uses the Java 26.3 resource-pack format (97.1). It is a separate pack request; existing server resource packs are not edited on disk. Actual client-side stacking behavior should be verified with the server's existing pack configuration.
+
+## Bedrock / Geyser setup
+
+When Geyser-Spigot is detected, PaintDeco creates:
+- `plugins/PaintDeco/bedrock/PaintDeco.mcpack`
+- `plugins/Geyser-Spigot/packs/PaintDeco.mcpack`
+- `plugins/Geyser-Spigot/custom_mappings/PaintDeco.json`
+
+The mapping uses Geyser custom item definitions (v2) tied to the Java `item_model` component. Ensure `gameplay.enable-custom-content: true` in Geyser's config, then reload/restart Geyser so it loads the pack and mappings. Geyser does not convert Java packs automatically. If Geyser runs on a proxy, move the generated pack and mapping to that proxy's Geyser data directory. The Bedrock image plane's exact display transform must be tested on supported Bedrock clients; Geyser's custom-item mapping alone does not guarantee Java/Bedrock visual parity.
+
+If Geyser is absent, Java functionality is unaffected and no Geyser folder is modified.
 
 ## Commands
+
 All commands require `paintdeco.command` (default false).
-- `/paintdeco reload` — reload config, ownership data, and image index.
-- `/paintdeco reload images` — rescan image files.
+
+- `/paintdeco reload` — reload config, ownership, images, regenerate packs, and request the Java pack for online players.
+- `/paintdeco reload images` — rescan images and regenerate packs.
+- `/paintdeco give <player> <image>` — give an image placement item to an online player.
 - `/paintdeco owner add <player> <image>`
 - `/paintdeco owner remove <player> <image>`
 - `/paintdeco owner list <player>`
@@ -30,22 +57,22 @@ All commands require `paintdeco.command` (default false).
 - `/paintdeco owner removeall <player>`
 - `/paintdeco owner unassigned`
 
-UUIDs are stored as owner keys. The last known name is retained for display. Offline-mode and online-mode UUIDs differ; changing authentication mode does not automatically migrate ownership.
+Right-click a block face with the PaintDeco image item to place the image. Attack the display to remove it. Removing an installation does not delete the source image or its ownership records.
 
 ## Permissions
+
 - `paintdeco.command` — command access (default false)
-- `paintdeco.build` — planned placement ownership bypass (default false)
-- `paintdeco.break` — planned removal ownership bypass (default false)
+- `paintdeco.build` — bypass placement ownership checks (default false)
+- `paintdeco.break` — bypass removal ownership checks (default false)
 
 LuckPerms examples:
+
 ```
 /lp group admin permission set paintdeco.command true
 /lp group admin permission set paintdeco.build true
 /lp group admin permission set paintdeco.break true
 ```
 
-## Roadmap
-1. Safe placement/removal persistence and chunk lifecycle cleanup.
-2. Resource-pack-based image rendering for Java clients.
-3. Geyser detection and a separately generated Bedrock resource pack.
-4. Automated integration tests against supported Paper versions.
+Images with no assigned owner can currently be placed/removed by any player; the plugin logs a warning on placement. Assign owners before opening a server to players if this is not desired.
+
+Owner keys are UUIDs. Offline-mode and online-mode UUIDs differ; changing authentication mode does not automatically migrate ownership.
