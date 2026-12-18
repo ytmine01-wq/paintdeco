@@ -20,7 +20,7 @@ final class ResourcePackManager {
         boolean geyser=bedrockInstaller.install(result);
         plugin.getLogger().info("Java resource pack generated: "+result.javaPack()+" (SHA-1 "+result.sha1()+")");
         if(geyser) plugin.getLogger().info("Bedrock resource pack and Geyser custom item mappings installed.");
-        else plugin.getLogger().info("Bedrock resource pack generated. Geyser integration is inactive.");
+        else plugin.getLogger().info("Bedrock pack generation skipped or exported for proxy Geyser; see the Bedrock integration log.");
     }
     PackBuilder.Result result(){return result;}
     void send(Player player){
