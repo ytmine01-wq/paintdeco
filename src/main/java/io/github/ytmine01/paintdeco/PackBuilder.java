@@ -116,7 +116,7 @@ final class PackBuilder {
     private static String sha1(byte[] data)throws Exception{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(data));}
     private static void zipDirectory(Path source,Path target)throws IOException{
         try(ZipOutputStream out=new ZipOutputStream(Files.newOutputStream(target));var files=Files.walk(source)){
-            for(Path file:files.filter(Files::isRegularFile).toList()){
+            for(Path file:files.filter(Files::isRegularFile).sorted(Comparator.comparing(path->source.relativize(path).toString())).toList()){
                 ZipEntry entry=new ZipEntry(source.relativize(file).toString().replace(File.separatorChar,'/'));
                 entry.setTime(0L);
                 out.putNextEntry(entry);
