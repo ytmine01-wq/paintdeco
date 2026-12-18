@@ -40,6 +40,7 @@ final class BedrockPackInstaller {
                 plugin.getLogger().warning("Geyser gameplay.enable-custom-content is false. Enable it and restart/reload Geyser.");
         }
         plugin.getLogger().warning("PaintDeco Bedrock pack and item mappings copied to Geyser. Reload/restart Geyser for them to be loaded and sent to Bedrock clients.");
+        plugin.getLogger().warning("Geyser does not natively render Java ItemDisplay entities; Bedrock world display also requires a compatible display-entity bridge extension.");
         return true;
     }
 }
