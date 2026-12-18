@@ -28,6 +28,7 @@ final class OwnerStore {
         yaml=loaded; owners.clear(); owners.putAll(parsed);
     }
     synchronized Set<UUID> ownersOf(String image) { return Set.copyOf(owners.getOrDefault(image,Map.of()).keySet()); }
+    synchronized Set<String> imageIds() { return Set.copyOf(owners.keySet()); }
     synchronized boolean add(String image,UUID uuid,String name) throws IOException {
         Map<UUID,String> next=new LinkedHashMap<>(owners.getOrDefault(image,Map.of()));
         if(next.containsKey(uuid)) return false;
