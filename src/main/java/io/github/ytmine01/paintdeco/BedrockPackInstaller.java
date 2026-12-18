@@ -9,25 +9,29 @@ import java.util.logging.Level;
 final class BedrockPackInstaller {
     private final PaintDecoPlugin plugin;
     BedrockPackInstaller(PaintDecoPlugin plugin){this.plugin=plugin;}
+
     boolean install(PackBuilder.Result result)throws IOException{
-        Path output=plugin.getDataFolder().toPath().resolve("bedrock");
-        Files.createDirectories(output);
-        Files.copy(result.bedrockPack(),output.resolve("PaintDeco.mcpack"),StandardCopyOption.REPLACE_EXISTING);
-        if(!plugin.getConfig().getBoolean("geyser.enabled",true)) {
-            plugin.getLogger().info("Geyser integration disabled by config; Java features remain enabled.");
+        if(!plugin.getConfig().getBoolean("geyser.enabled",true)||result.bedrockPack()==null){
+            plugin.getLogger().info("Geyser not detected or integration disabled; Bedrock pack generation skipped.");
             return false;
         }
+        Path output=plugin.getDataFolder().toPath().resolve("bedrock");
+        Path localMappings=output.resolve("custom_mappings");
+        Files.createDirectories(localMappings);
+        Files.copy(result.bedrockPack(),output.resolve("PaintDeco.mcpack"),StandardCopyOption.REPLACE_EXISTING);
+        Path generatedMapping=result.bedrockPack().getParent().resolve("bedrock-work/geyser_mappings.json");
+        Files.copy(generatedMapping,localMappings.resolve("PaintDeco.json"),StandardCopyOption.REPLACE_EXISTING);
+
         Plugin geyser=plugin.getServer().getPluginManager().getPlugin("Geyser-Spigot");
         if(geyser==null||!geyser.isEnabled())geyser=plugin.getServer().getPluginManager().getPlugin("Geyser");
         if(geyser==null||!geyser.isEnabled()){
-            plugin.getLogger().info("Geyser not detected; Bedrock pack generated locally only.");
+            plugin.getLogger().warning("Bedrock pack generated locally for proxy Geyser. Copy bedrock/PaintDeco.mcpack into the proxy Geyser packs folder and bedrock/custom_mappings/PaintDeco.json into its custom_mappings folder, then reload/restart Geyser.");
             return false;
         }
         Path data=geyser.getDataFolder().toPath();
         Path packs=data.resolve("packs"), mappings=data.resolve("custom_mappings");
         Files.createDirectories(packs);Files.createDirectories(mappings);
         Files.copy(result.bedrockPack(),packs.resolve("PaintDeco.mcpack"),StandardCopyOption.REPLACE_EXISTING);
-        Path generatedMapping=result.bedrockPack().getParent().resolve("bedrock-work/geyser_mappings.json");
         Files.copy(generatedMapping,mappings.resolve("PaintDeco.json"),StandardCopyOption.REPLACE_EXISTING);
         Path config=data.resolve("config.yml");
         if(Files.exists(config)){
