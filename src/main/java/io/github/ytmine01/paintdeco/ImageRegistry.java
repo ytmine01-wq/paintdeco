@@ -28,12 +28,14 @@ final class ImageRegistry {
     synchronized void reload() throws IOException {
         Files.createDirectories(directory);
         Map<String, ImageInfo> discovered = new LinkedHashMap<>();
+        Set<String> presentIds = new java.util.HashSet<>();
         try (Stream<Path> paths = Files.list(directory)) {
             for (Path path : paths.filter(Files::isRegularFile).toList()) {
                 String filename = path.getFileName().toString();
                 String lower = filename.toLowerCase(Locale.ROOT);
                 if (!(lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg"))) continue;
                 String id = filename.substring(0, filename.lastIndexOf('.'));
+                presentIds.add(id);
                 try {
                     BufferedImage image = ImageIO.read(path.toFile());
                     if (image == null) {
@@ -46,7 +48,7 @@ final class ImageRegistry {
                 }
             }
         }
-        Set<String> removed = plugin.owners().imageIds().stream().filter(id -> !discovered.containsKey(id)).collect(Collectors.toSet());
+        Set<String> removed = plugin.owners().imageIds().stream().filter(id -> !presentIds.contains(id)).collect(Collectors.toSet());
         for (String id : removed) {
             OwnerStore.RemovedOwners owners = plugin.owners().removeImage(id);
             if (!owners.names().isEmpty()) {
