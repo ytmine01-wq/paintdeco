@@ -1,7 +1,18 @@
 # PaintDeco configuration
-# World rendering and resource-pack delivery are not available in this early build.
 images:
   directory: images
   allowed-formats: [png, jpg, jpeg]
+
+display:
+  # Height of each installed image in blocks. Width follows the source aspect ratio.
+  height-blocks: 1.0
+
+resource-pack:
+  # Public direct-download URL for generated-packs/PaintDeco-Java.zip.
+  # The plugin computes the SHA-1 hash and sends the pack to Java players.
+  # Leave empty to generate only; players will not be prompted until a URL is configured.
+  url: ""
+  required: false
+
 geyser:
   enabled: true
