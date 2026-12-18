@@ -121,7 +121,7 @@ final class PlacementListener implements Listener {
             if(!(entity instanceof ItemDisplay display)) continue;
             String id=display.getPersistentDataContainer().get(imageKey,PersistentDataType.STRING);
             Byte marker=display.getPersistentDataContainer().get(placedKey,PersistentDataType.BYTE);
-            if(id!=null&&marker!=null&&!plugin.images().snapshot().containsKey(id)) {
+            if(id!=null&&marker!=null&&(plugin.placements().isRemoved(display.getUniqueId())||!plugin.images().snapshot().containsKey(id))) {
                 display.remove();
                 try { plugin.placements().remove(display.getUniqueId()); }
                 catch(IOException ex) { plugin.getLogger().severe("Could not clean stale placement: "+ex.getMessage()); }
