@@ -1,6 +1,5 @@
 package io.github.ytmine01.paintdeco;
 
-import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -9,7 +8,7 @@ import java.io.IOException;
 import java.util.*;
 
 final class PlacedImageStore {
-    record Placement(UUID entityId,String imageId,UUID ownerId,UUID worldId,int chunkX,int chunkZ) {}
+    record Placement(UUID entityId,String imageId,UUID ownerId,UUID worldId,int chunkX,int chunkZ,boolean removed) {}
     private final PaintDecoPlugin plugin;
     private final File file;
     private final Map<UUID,Placement> placements=new LinkedHashMap<>();
@@ -23,20 +22,23 @@ final class PlacedImageStore {
             UUID entity=UUID.fromString(key),world=UUID.fromString(root.getString(key+".world"));
             String image=root.getString(key+".image");
             UUID owner=UUID.fromString(root.getString(key+".owner"));
-            parsed.put(entity,new Placement(entity,image,owner,world,root.getInt(key+".chunk-x"),root.getInt(key+".chunk-z")));
+            parsed.put(entity,new Placement(entity,image,owner,world,root.getInt(key+".chunk-x"),root.getInt(key+".chunk-z"),root.getBoolean(key+".removed",false)));
         }catch(Exception ex){plugin.getLogger().warning("Invalid placement record: "+key);}
         yaml=loaded;placements.clear();placements.putAll(parsed);
     }
     synchronized void add(Entity entity,String image,UUID owner)throws IOException{
-        Placement p=new Placement(entity.getUniqueId(),image,owner,entity.getWorld().getUID(),entity.getLocation().getChunk().getX(),entity.getLocation().getChunk().getZ());
+        Placement p=new Placement(entity.getUniqueId(),image,owner,entity.getWorld().getUID(),entity.getLocation().getChunk().getX(),entity.getLocation().getChunk().getZ(),false);
         placements.put(p.entityId(),p);save();
     }
     synchronized void remove(UUID id)throws IOException{if(placements.remove(id)!=null)save();}
-    synchronized List<Placement> removeImage(String image)throws IOException{
-        List<Placement> removed=placements.values().stream().filter(p->p.imageId().equals(image)).toList();
-        removed.forEach(p->placements.remove(p.entityId()));if(!removed.isEmpty())save();return removed;
+    synchronized void markImageRemoved(String image)throws IOException{
+        boolean changed=false;
+        for(Placement p:new ArrayList<>(placements.values()))if(p.imageId().equals(image)&&!p.removed()){
+            placements.put(p.entityId(),new Placement(p.entityId(),p.imageId(),p.ownerId(),p.worldId(),p.chunkX(),p.chunkZ(),true));changed=true;
+        }
+        if(changed)save();
     }
-    synchronized boolean contains(UUID id){return placements.containsKey(id);}
+    synchronized boolean isRemoved(UUID id){Placement p=placements.get(id);return p!=null&&p.removed();}
     synchronized List<Placement> all(){return List.copyOf(placements.values());}
     synchronized void reconcileChunk(World world,int x,int z){
         for(Placement p:new ArrayList<>(placements.values())){
@@ -53,6 +55,7 @@ final class PlacedImageStore {
             String path="placements."+p.entityId();
             yaml.set(path+".image",p.imageId());yaml.set(path+".owner",p.ownerId().toString());
             yaml.set(path+".world",p.worldId().toString());yaml.set(path+".chunk-x",p.chunkX());yaml.set(path+".chunk-z",p.chunkZ());
+            yaml.set(path+".removed",p.removed());
         }
         yaml.save(file);
     }
