@@ -18,8 +18,9 @@ final class OwnerStore {
         YamlConfiguration loaded=YamlConfiguration.loadConfiguration(file);
         Map<String,Map<UUID,String>> parsed=new LinkedHashMap<>();
         ConfigurationSection root=loaded.getConfigurationSection("images");
-        if(root!=null) for(String image:root.getKeys(false)) {
-            ConfigurationSection section=root.getConfigurationSection(image); if(section==null) continue;
+        if(root!=null) for(String storedKey:root.getKeys(false)) {
+            String image=decodeImageKey(storedKey);
+            ConfigurationSection section=root.getConfigurationSection(storedKey); if(section==null) continue;
             Map<UUID,String> entries=new LinkedHashMap<>();
             for(String key:section.getKeys(false)) try { entries.put(UUID.fromString(key),section.getString(key,key)); }
             catch(IllegalArgumentException ignored) { plugin.getLogger().warning("Invalid UUID in users.yml: "+key); }
@@ -51,16 +52,24 @@ final class OwnerStore {
     }
     synchronized RemovedOwners removeImage(String image) throws IOException {
         Map<UUID,String> removed=owners.get(image); if(removed==null||removed.isEmpty()) return new RemovedOwners(List.of());
-        Map<UUID,String> copy=new LinkedHashMap<>(removed); yaml.set("images."+image,null); yaml.save(file); owners.remove(image);
+        Map<UUID,String> copy=new LinkedHashMap<>(removed); yaml.set("images."+encodeImageKey(image),null); yaml.save(file); owners.remove(image);
         return new RemovedOwners(new ArrayList<>(copy.values()));
     }
     private Map<String,Map<UUID,String>> deepCopy() {
         Map<String,Map<UUID,String>> copy=new LinkedHashMap<>(); owners.forEach((id,e)->copy.put(id,new LinkedHashMap<>(e))); return copy;
     }
     private void persistImage(String image,Map<UUID,String> entries) throws IOException {
-        yaml.set("images."+image,null); entries.forEach((uuid,name)->yaml.set("images."+image+"."+uuid,name)); yaml.save(file);
+        String key=encodeImageKey(image); yaml.set("images."+key,null); entries.forEach((uuid,name)->yaml.set("images."+key+"."+uuid,name)); yaml.save(file);
+    }
+    private String encodeImageKey(String image) {
+        return "b64_"+Base64.getUrlEncoder().withoutPadding().encodeToString(image.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+    private String decodeImageKey(String key) {
+        if(!key.startsWith("b64_")) return key;
+        try { return new String(Base64.getUrlDecoder().decode(key.substring(4)),java.nio.charset.StandardCharsets.UTF_8); }
+        catch(IllegalArgumentException ignored) { return key; }
     }
     private void persistAll() throws IOException {
-        yaml.set("images",null); owners.forEach((id,e)->e.forEach((uuid,name)->yaml.set("images."+id+"."+uuid,name))); yaml.save(file);
+        yaml.set("images",null); owners.forEach((id,e)->e.forEach((uuid,name)->yaml.set("images."+encodeImageKey(id)+"."+uuid,name))); yaml.save(file);
     }
 }
