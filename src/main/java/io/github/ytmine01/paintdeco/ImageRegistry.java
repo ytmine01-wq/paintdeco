@@ -46,7 +46,7 @@ final class ImageRegistry {
                 }
             }
         }
-        Set<String> removed = images.keySet().stream().filter(id -> !discovered.containsKey(id)).collect(Collectors.toSet());
+        Set<String> removed = plugin.owners().imageIds().stream().filter(id -> !discovered.containsKey(id)).collect(Collectors.toSet());
         for (String id : removed) {
             OwnerStore.RemovedOwners owners = plugin.owners().removeImage(id);
             if (!owners.names().isEmpty()) {
