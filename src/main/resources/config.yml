@@ -1,0 +1,7 @@
+# PaintDeco configuration
+# World rendering and resource-pack delivery are not available in this early build.
+images:
+  directory: images
+  allowed-formats: [png, jpg, jpeg]
+geyser:
+  enabled: true
