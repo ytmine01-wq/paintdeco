@@ -47,9 +47,9 @@ final class PackBuilder {
             write(root.resolve("assets/paintdeco/items/images/"+key+".json"),
                     "{\"model\":{\"type\":\"minecraft:model\",\"model\":\"paintdeco:item/images/"+key+"\"}}");
             String model="{\"textures\":{\"0\":\"paintdeco:images/"+key+"\",\"particle\":\"paintdeco:images/"+key+"\"},"
-                    +"\"elements\":[{\"from\":[0,0,7.5],\"to\":[16,16,8.5],\"faces\":{"
-                    +"\"north\":{\"uv\":[0,0,16,16],\"texture\":\"#0\"},"
-                    +"\"south\":{\"uv\":[0,0,16,16],\"texture\":\"#0\"}}}]}";
+                    +"\"elements\":[{\"from\":[0,0,7.995],\"to\":[16,16,8.005],\"faces\":{"
+                    +"\"north\":{\"uv\":[0,0,16,16],\"texture\":\"#0\",\"shade\":false},"
+                    +"\"south\":{\"uv\":[0,0,16,16],\"texture\":\"#0\",\"shade\":false}}}]}";
             write(root.resolve("assets/paintdeco/models/item/images/"+key+".json"),model);
         }
     }
