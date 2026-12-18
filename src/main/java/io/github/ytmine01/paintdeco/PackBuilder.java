@@ -76,6 +76,17 @@ final class PackBuilder {
         write(root.resolve("geyser_mappings.json"),json(Map.of("format_version",2,"items",mappings)));
     }
 
+    private int[] bedrockVersion(Map<String,ImageRegistry.ImageInfo> images) throws Exception {
+        MessageDigest digest=MessageDigest.getInstance("SHA-1");
+        for(var entry:images.entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()){
+            digest.update(entry.getKey().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Path source=plugin.getDataFolder().toPath().resolve("images").resolve(entry.getValue().filename());
+            digest.update(Files.readAllBytes(source));
+        }
+        byte[] hash=digest.digest();
+        return new int[]{1,hash[0]&0xff,hash[1]&0xff};
+    }
+
     private BufferedImage readImage(ImageRegistry.ImageInfo info) throws IOException {
         Path source=plugin.getDataFolder().toPath().resolve("images").resolve(info.filename());
         BufferedImage image=ImageIO.read(source.toFile());
