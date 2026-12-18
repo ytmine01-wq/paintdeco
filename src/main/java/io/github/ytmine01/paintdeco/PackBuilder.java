@@ -88,7 +88,7 @@ final class PackBuilder {
     private static String json(Object value) {
         if(value instanceof Map<?,?> map){StringJoiner j=new StringJoiner(",","{","}");map.forEach((k,v)->j.add(json(String.valueOf(k))+":"+json(v)));return j.toString();}
         if(value instanceof List<?> list){StringJoiner j=new StringJoiner(",","[","]");list.forEach(v->j.add(json(v)));return j.toString();}
-        if(value instanceof String s)return "\""+s.replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n")+"\")";
+        if(value instanceof String s)return "\""+s.replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n")+"\"";
         return String.valueOf(value);
     }
     private static void write(Path path,String text)throws IOException{Files.createDirectories(path.getParent());Files.writeString(path,text);}
