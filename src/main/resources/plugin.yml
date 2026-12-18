@@ -2,12 +2,13 @@ name: PaintDeco
 version: '${version}'
 main: io.github.ytmine01.paintdeco.PaintDecoPlugin
 api-version: '26.3'
+softdepend: [Geyser-Spigot, Geyser]
 author: ytmine01
 description: Display original image textures in Minecraft worlds.
 commands:
   paintdeco:
     description: PaintDeco administration command
-    usage: /paintdeco <reload|owner>
+    usage: /paintdeco <reload|give|owner>
     permission: paintdeco.command
 permissions:
   paintdeco.command:
