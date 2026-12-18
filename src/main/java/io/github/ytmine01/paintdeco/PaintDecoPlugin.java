@@ -25,6 +25,7 @@ public final class PaintDecoPlugin extends JavaPlugin {
             ownerStore.load();
             placedImageStore.load();
             imageRegistry.reload();
+            cleanupRemovedImages();
             placementListener=new PlacementListener(this);
             resourcePackManager=new ResourcePackManager(this);
             resourcePackManager.rebuild();
