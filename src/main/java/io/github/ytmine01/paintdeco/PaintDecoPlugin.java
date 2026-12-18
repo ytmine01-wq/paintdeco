@@ -91,14 +91,14 @@ public final class PaintDecoPlugin extends JavaPlugin {
     }
 
     private void cleanupRemovedImages() throws Exception {
-        for(PlacedImageStore.Placement placement:placedImageStore.all()) {
-            if(imageRegistry.snapshot().containsKey(placement.imageId())) continue;
+        java.util.Set<String> missing=new java.util.HashSet<>();
+        for(PlacedImageStore.Placement placement:placedImageStore.all())
+            if(!imageRegistry.snapshot().containsKey(placement.imageId())) missing.add(placement.imageId());
+        for(String id:missing) placedImageStore.markImageRemoved(id);
+        for(PlacedImageStore.Placement placement:placedImageStore.all()) if(placement.removed()) {
             org.bukkit.entity.Entity entity=Bukkit.getEntity(placement.entityId());
-            if(entity!=null) {
-                entity.remove();
-                placedImageStore.remove(placement.entityId());
-            }
-            // Unloaded chunks are cleaned by PlacementListener when they load.
+            if(entity!=null) { entity.remove(); placedImageStore.remove(placement.entityId()); }
+            // Unloaded chunks retain a tombstone and are cleaned on ChunkLoadEvent.
         }
     }
 
@@ -153,4 +153,5 @@ public final class PaintDecoPlugin extends JavaPlugin {
     OwnerStore owners(){return ownerStore;}
     PlacedImageStore placements(){return placedImageStore;}
     PackBuilder.Result packResult(){return resourcePackManager.result();}
+    ResourcePackManager resourcePacks(){return resourcePackManager;}
 }
