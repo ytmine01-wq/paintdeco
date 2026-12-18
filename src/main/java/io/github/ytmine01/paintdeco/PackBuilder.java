@@ -38,7 +38,7 @@ final class PackBuilder {
     }
 
     private void writeJavaPack(Path root,Map<String,ImageRegistry.ImageInfo> images,Map<String,String> keys) throws Exception {
-        write(root.resolve("pack.mcmeta"),"{\\"pack\\":{\\"description\\":\\"PaintDeco framed image textures\\",\\"min_format\\":[97,1],\\"max_format\\":[97,1]}}");
+        write(root.resolve("pack.mcmeta"),"{\"pack\":{\"description\":\"PaintDeco framed image textures\",\"min_format\":[97,1],\"max_format\":[97,1]}}");
         for(var entry:images.entrySet()){
             String id=entry.getKey(), key=keys.get(id);
             BufferedImage image=readImage(entry.getValue());
@@ -47,9 +47,9 @@ final class PackBuilder {
             Path glass=root.resolve("assets/paintdeco/textures/glass/"+key+".png");
             Files.createDirectories(glass.getParent()); ImageIO.write(createGlassEdge(image.getWidth(),image.getHeight()),"png",glass.toFile());
             write(root.resolve("assets/paintdeco/items/images/"+key+".json"),
-                    "{\\"model\\":{\\"type\\":\\"minecraft:model\\",\\"model\\":\\"paintdeco:item/images/"+key+"\\"}}");
-            String model="{\\"textures\\":{\\"0\\":\\"paintdeco:images/"+key+"\\",\\"1\\":\\"minecraft:block/oak_planks\\",\\"2\\":\\"paintdeco:glass/"+key+"\\",\\"particle\\":\\"paintdeco:images/"+key+"\\"},"
-                    +"\\"elements\\":["
+                    "{\"model\":{\"type\":\"minecraft:model\",\"model\":\"paintdeco:item/images/"+key+"\"}}");
+            String model="{\"textures\":{\"0\":\"paintdeco:images/"+key+"\",\"1\":\"minecraft:block/oak_planks\",\"2\":\"paintdeco:glass/"+key+"\",\"particle\":\"paintdeco:images/"+key+"\"},"
+                    +"\"elements\":["
                     +planeElement(8.03,"#1")+","
                     +planeElement(8.00,"#0")+","
                     +planeElement(7.97,"#2")
@@ -61,9 +61,9 @@ final class PackBuilder {
     private static String planeElement(double z,String texture) {
         String from=String.format(Locale.ROOT,"%.3f",z);
         String to=String.format(Locale.ROOT,"%.3f",z+0.01);
-        return "{\\"from\\":[0,0,"+from+"],\\"to\\":[16,16,"+to+"],\\"faces\\":{"
-                +"\\"north\\":{\\"uv\\":[0,0,16,16],\\"texture\\":\\""+texture+"\\",\\"shade\\":false},"
-                +"\\"south\\":{\\"uv\\":[0,0,16,16],\\"texture\\":\\""+texture+"\\",\\"shade\\":false}}}";
+        return "{\"from\":[0,0,"+from+"],\"to\":[16,16,"+to+"],\"faces\":{"
+                +"\"north\":{\"uv\":[0,0,16,16],\"texture\":\""+texture+"\",\"shade\":false},"
+                +"\"south\":{\"uv\":[0,0,16,16],\"texture\":\""+texture+"\",\"shade\":false}}}";
     }
 
     private static BufferedImage createGlassEdge(int width,int height) {
