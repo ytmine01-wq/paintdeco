@@ -70,8 +70,9 @@ final class PlacementListener implements Listener {
         double ratio=(double)info.width()/Math.max(1,info.height());
         ItemStack displayItem=createImageItem(id);
         if(displayItem==null) return;
+        ItemDisplay display=null;
         try {
-            ItemDisplay display=location.getWorld().spawn(location,ItemDisplay.class,entity->{
+            display=location.getWorld().spawn(location,ItemDisplay.class,entity->{
                 entity.setItemStack(displayItem);
                 entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
                 entity.setRotation(yaw,pitch);
@@ -88,11 +89,13 @@ final class PlacementListener implements Listener {
             });
             plugin.placements().add(display,id,player.getUniqueId());
             if(player.getGameMode()!=GameMode.CREATIVE) {
-                if(hand.getAmount()<=1) player.getInventory().setItemInMainHand(null);
-                else hand.setAmount(hand.getAmount()-1);
+                ItemStack current=player.getInventory().getItemInMainHand();
+                if(current.getAmount()<=1) player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+                else current.setAmount(current.getAmount()-1);
             }
             player.sendMessage("§a이미지 '"+id+"' 을(를) 설치했습니다.");
         } catch(Exception ex) {
+            if(display!=null) display.remove();
             player.sendMessage("§c이미지 설치에 실패했습니다: "+ex.getMessage());
             plugin.getLogger().severe("Could not place image "+id+": "+ex);
         }
