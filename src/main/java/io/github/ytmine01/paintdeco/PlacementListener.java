@@ -6,6 +6,7 @@ import org.bukkit.event.*;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -38,6 +39,11 @@ final class PlacementListener implements Listener {
         meta.displayName(net.kyori.adventure.text.Component.text("PaintDeco: "+id));
         item.setItemMeta(meta);
         return item;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTaskLater(plugin,()->plugin.resourcePacks().send(event.getPlayer()),20L);
     }
 
     @EventHandler(ignoreCancelled=true)
