@@ -117,7 +117,9 @@ final class PackBuilder {
     private static void zipDirectory(Path source,Path target)throws IOException{
         try(ZipOutputStream out=new ZipOutputStream(Files.newOutputStream(target));var files=Files.walk(source)){
             for(Path file:files.filter(Files::isRegularFile).toList()){
-                out.putNextEntry(new ZipEntry(source.relativize(file).toString().replace(File.separatorChar,'/')));
+                ZipEntry entry=new ZipEntry(source.relativize(file).toString().replace(File.separatorChar,'/'));
+                entry.setTime(0L);
+                out.putNextEntry(entry);
                 Files.copy(file,out);out.closeEntry();
             }
         }
