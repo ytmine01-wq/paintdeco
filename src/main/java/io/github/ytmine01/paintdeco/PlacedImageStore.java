@@ -38,6 +38,7 @@ final class PlacedImageStore {
         }
         if(changed)save();
     }
+    synchronized boolean contains(UUID id){return placements.containsKey(id);}
     synchronized boolean isRemoved(UUID id){Placement p=placements.get(id);return p!=null&&p.removed();}
     synchronized List<Placement> all(){return List.copyOf(placements.values());}
     synchronized void reconcileChunk(World world,int x,int z){
