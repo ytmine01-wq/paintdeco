@@ -1,0 +1,21 @@
+name: PaintDeco
+version: '${version}'
+main: io.github.ytmine01.paintdeco.PaintDecoPlugin
+api-version: '26.3'
+author: ytmine01
+description: Display original image textures in Minecraft worlds.
+commands:
+  paintdeco:
+    description: PaintDeco administration command
+    usage: /paintdeco <reload|owner>
+    permission: paintdeco.command
+permissions:
+  paintdeco.command:
+    description: Allows use of PaintDeco commands
+    default: false
+  paintdeco.build:
+    description: Bypasses image placement ownership checks
+    default: false
+  paintdeco.break:
+    description: Bypasses image removal ownership checks
+    default: false
