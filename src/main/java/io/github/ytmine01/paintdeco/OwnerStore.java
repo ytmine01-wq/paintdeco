@@ -52,14 +52,14 @@ final class OwnerStore {
     }
     synchronized RemovedOwners removeImage(String image) throws IOException {
         Map<UUID,String> removed=owners.get(image); if(removed==null||removed.isEmpty()) return new RemovedOwners(List.of());
-        Map<UUID,String> copy=new LinkedHashMap<>(removed); yaml.set("images."+encodeImageKey(image),null); yaml.save(file); owners.remove(image);
+        Map<UUID,String> copy=new LinkedHashMap<>(removed); yaml.set("images."+image,null); yaml.set("images."+encodeImageKey(image),null); yaml.save(file); owners.remove(image);
         return new RemovedOwners(new ArrayList<>(copy.values()));
     }
     private Map<String,Map<UUID,String>> deepCopy() {
         Map<String,Map<UUID,String>> copy=new LinkedHashMap<>(); owners.forEach((id,e)->copy.put(id,new LinkedHashMap<>(e))); return copy;
     }
     private void persistImage(String image,Map<UUID,String> entries) throws IOException {
-        String key=encodeImageKey(image); yaml.set("images."+key,null); entries.forEach((uuid,name)->yaml.set("images."+key+"."+uuid,name)); yaml.save(file);
+        String key=encodeImageKey(image); yaml.set("images."+image,null); yaml.set("images."+key,null); entries.forEach((uuid,name)->yaml.set("images."+key+"."+uuid,name)); yaml.save(file);
     }
     private String encodeImageKey(String image) {
         return "b64_"+Base64.getUrlEncoder().withoutPadding().encodeToString(image.getBytes(java.nio.charset.StandardCharsets.UTF_8));
